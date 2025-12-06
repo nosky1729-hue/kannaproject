@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>ゴールにたどりつかないと一生終わらないゲー(byかんな)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        canvas {
+            background-color: #87CEEB; /* 空の色 */
+            border: 1px solid black;
+        }
+        .controls {
+            margin-top: 10px;
+        }
+        button {
+            font-size: 18px;
+            padding: 10px 20px;
+            margin: 0 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ゴールにたどりつかないと一生終わらないゲー(byかんな)</h1>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <div class="controls">
+        <button id="leftBtn">←</button>
+        <button id="jumpBtn">ジャンプ</button>
+        <button id="rightBtn">→</button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
