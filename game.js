@@ -10,6 +10,8 @@ const GRAVITY = 0.6;
 const GROUND_HEIGHT = 50;
 const INVINCIBLE_TIME = 60; // 1秒 (60フレーム)
 const ANIMATION_TIME = 60; // 各演出の長さ (1秒)
+const BASE_CANVAS_WIDTH = 800; // 元のCanvasの幅
+const BASE_CANVAS_HEIGHT = 400; // 元のCanvasの高さ
 
 // --- ゴール位置 ---
 const GOAL_X_STAGE1 = 6800;
@@ -27,8 +29,8 @@ let currentFallingMeteors = 0; // ステージ1で同時に落ちている隕石
 
 // --- プレイヤー ---
 const player = {
-    x: canvas.width / 2,
-    y: canvas.height - GROUND_HEIGHT,
+    x: BASE_CANVAS_WIDTH / 2, // BASE_CANVAS_WIDTHを使用
+    y: BASE_CANVAS_HEIGHT - GROUND_HEIGHT, // BASE_CANVAS_HEIGHTを使用
     width: 20,
     height: 40,
     dx: 5,
@@ -51,10 +53,46 @@ const player = {
 let obstacles = [];
 let scenery = []; // 木や雲など
 
+// --- 画面リサイズ処理 ---
+function resizeGame() {
+    const gameArea = document.getElementById('gameCanvas');
+    const controlsArea = document.querySelector('.controls');
+    const titleArea = document.querySelector('h1');
+
+    const availableWidth = window.innerWidth;
+    const availableHeight = window.innerHeight - titleArea.offsetHeight - controlsArea.offsetHeight - 20; // タイトルとボタン、少しの余白
+
+    // 元のアスペクト比 (800 / 400 = 2) を維持
+    let newWidth = availableWidth;
+    let newHeight = availableWidth / (BASE_CANVAS_WIDTH / BASE_CANVAS_HEIGHT);
+
+    if (newHeight > availableHeight) {
+        newHeight = availableHeight;
+        newWidth = availableHeight * (BASE_CANVAS_WIDTH / BASE_CANVAS_HEIGHT);
+    }
+
+    // Canvasの描画サイズを更新 (内部解像度)
+    canvas.width = BASE_CANVAS_WIDTH;
+    canvas.height = BASE_CANVAS_HEIGHT;
+
+    // Canvasの表示サイズを更新 (CSSで制御)
+    gameArea.style.width = `${newWidth}px`;
+    gameArea.style.height = `${newHeight}px`;
+
+    // プレイヤーの位置をリセット
+    player.x = BASE_CANVAS_WIDTH / 2;
+    player.y = BASE_CANVAS_HEIGHT - GROUND_HEIGHT - player.height;
+}
+
+// ウィンドウのリサイズ時にゲーム画面もリサイズ
+window.addEventListener('resize', resizeGame);
+window.addEventListener('orientationchange', resizeGame); // 向き変更時にも対応
+
+
 // --- ステージ設定 ---
 function setupStage(stage) {
-    player.x = canvas.width / 2;
-    player.y = canvas.height - GROUND_HEIGHT - player.height;
+    player.x = BASE_CANVAS_WIDTH / 2;
+    player.y = BASE_CANVAS_HEIGHT - GROUND_HEIGHT - player.height;
     player.dy = 0;
     player.jumpPower = 15;
     player.health = player.maxHealth; // 体力をリセット
@@ -84,8 +122,8 @@ function setupStage(stage) {
     // 背景の生成
     for (let i = 0; i < 50; i++) {
         const treeHeight = Math.random() * 60 + 30; // 高さ30～90の木 (少し低く)
-        scenery.push({ type: 'tree', x: Math.random() * 5000, y: canvas.height - GROUND_HEIGHT - treeHeight, height: treeHeight });
-        scenery.push({ type: 'cloud', x: Math.random() * 5000, y: Math.random() * (canvas.height / 2), width: Math.random() * 50 + 50 });
+        scenery.push({ type: 'tree', x: Math.random() * 5000, y: BASE_CANVAS_HEIGHT - GROUND_HEIGHT - treeHeight, height: treeHeight });
+        scenery.push({ type: 'cloud', x: Math.random() * 5000, y: Math.random() * (BASE_CANVAS_HEIGHT / 2), width: Math.random() * 50 + 50 });
     }
 
     switch (stage) {
@@ -108,10 +146,10 @@ function setupStage(stage) {
             const itemSpeed = -1.5; // 速度を半分に
             for (let i = 0; i < 100; i++) { // アイテムの数を2倍に
                 if (Math.random() < 0.25) { // 岩を生成 (1/4の確率)
-                    obstacles.push({ type: 'rock', x: currentX, y: canvas.height - GROUND_HEIGHT - 50, width: 50, height: 50, speed: itemSpeed, taken: false }); // takenプロパティを追加
+                    obstacles.push({ type: 'rock', x: currentX, y: BASE_CANVAS_HEIGHT - GROUND_HEIGHT - 50, width: 50, height: 50, speed: itemSpeed, taken: false }); // takenプロパティを追加
                     currentX += 50; // 岩の幅だけ進める
                 } else { // 食べ物を生成 (3/4の確率)
-                    obstacles.push({ type: 'food', x: currentX, y: canvas.height - GROUND_HEIGHT - 40, width: 40, height: 40, speed: itemSpeed, taken: false });
+                    obstacles.push({ type: 'food', x: currentX, y: BASE_CANVAS_HEIGHT - GROUND_HEIGHT - 40, width: 40, height: 40, speed: itemSpeed, taken: false });
                     currentX += 40; // 食べ物の幅だけ進める
                 }
             }
@@ -215,8 +253,8 @@ function update() {
     player.y += player.dy;
 
     // 地面との衝突判定
-    if (player.y + player.height > canvas.height - GROUND_HEIGHT) {
-        player.y = canvas.height - GROUND_HEIGHT - player.height;
+    if (player.y + player.height > BASE_CANVAS_HEIGHT - GROUND_HEIGHT) { // BASE_CANVAS_HEIGHTを使用
+        player.y = BASE_CANVAS_HEIGHT - GROUND_HEIGHT - player.height; // BASE_CANVAS_HEIGHTを使用
         player.dy = 0;
         player.isJumping = false;
         player.onGround = true;
@@ -249,7 +287,7 @@ function update() {
     obstacles.forEach((obs, index) => {
         switch (obs.type) {
             case 'meteor':
-                if (obs.state === 'waiting' && cameraX > obs.x - canvas.width + 100 && currentFallingMeteors < 3) { // 画面に近づいたら3つまで
+                if (obs.state === 'waiting' && cameraX > obs.x - BASE_CANVAS_WIDTH + 100 && currentFallingMeteors < 3) { // BASE_CANVAS_WIDTHを使用
                     obs.state = 'falling';
                     currentFallingMeteors++;
                 }
@@ -268,7 +306,7 @@ function update() {
                     }
                 }
                 // 画面外に出たら数から減らす
-                if (obs.state === 'falling' && obs.y > canvas.height) {
+                if (obs.state === 'falling' && obs.y > BASE_CANVAS_HEIGHT) { // BASE_CANVAS_HEIGHTを使用
                     obs.state = 'gone'; // 完全に消えた
                     // currentFallingMeteors--; // フィルターで処理
                 }
@@ -282,7 +320,7 @@ function update() {
                     overHole = true;
                 }
                 // 穴の上で地面の高さに達した場合、穴落ち演出開始
-                if (overHole && player.y + player.height >= canvas.height - GROUND_HEIGHT && !player.isFallingInHole) {
+                if (overHole && player.y + player.height >= BASE_CANVAS_HEIGHT - GROUND_HEIGHT && !player.isFallingInHole) { // BASE_CANVAS_HEIGHTを使用
                     player.isFallingInHole = true;
                     player.fallingInHoleTimer = ANIMATION_TIME; // 1秒間
                 }
@@ -328,9 +366,9 @@ function update() {
 
     // クリア判定
     switch (currentStage) {
-        case 1: if (cameraX + canvas.width / 2 >= GOAL_X_STAGE1) stageCleared = true; break; // 旗が真ん中に来たらクリア
-        case 2: if (cameraX + canvas.width / 2 >= GOAL_X_STAGE2) stageCleared = true; break; // 旗が真ん中に来たらクリア
-        case 3: if (cameraX + canvas.width / 2 >= GOAL_X_STAGE3) stageCleared = true; break; // 旗が真ん中に来たらクリア
+        case 1: if (cameraX + BASE_CANVAS_WIDTH / 2 >= GOAL_X_STAGE1) stageCleared = true; break; // 旗が真ん中に来たらクリア
+        case 2: if (cameraX + BASE_CANVAS_WIDTH / 2 >= GOAL_X_STAGE2) stageCleared = true; break; // 旗が真ん中に来たらクリア
+        case 3: if (cameraX + BASE_CANVAS_WIDTH / 2 >= GOAL_X_STAGE3) stageCleared = true; break; // 旗が真ん中に来たらクリア
     }
 
 
@@ -373,7 +411,7 @@ function drawGoalFlag(goalX) {
     const poleWidth = 5;
 
     const screenX = goalX - cameraX;
-    const poleY = canvas.height - GROUND_HEIGHT - poleHeight;
+    const poleY = BASE_CANVAS_HEIGHT - GROUND_HEIGHT - poleHeight; // BASE_CANVAS_HEIGHTを使用
     const flagY = poleY;
 
     // 旗竿
@@ -399,16 +437,16 @@ let frameCount = 0; // 点滅アニメーション用
 function draw() {
     frameCount++;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHT); // BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHTを使用
     ctx.fillStyle = '#87CEEB';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHT); // BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHTを使用
 
     ctx.fillStyle = '#228B22';
-    ctx.fillRect(0, canvas.height - GROUND_HEIGHT, canvas.width, GROUND_HEIGHT);
+    ctx.fillRect(0, BASE_CANVAS_HEIGHT - GROUND_HEIGHT, BASE_CANVAS_WIDTH, GROUND_HEIGHT); // BASE_CANVAS_HEIGHTを使用
 
     scenery.forEach(item => {
         const screenX = item.x - cameraX * (item.type === 'cloud' ? 0.2 : 0.8);
-        if (screenX > -100 && screenX < canvas.width + 100) {
+        if (screenX > -100 && screenX < BASE_CANVAS_WIDTH + 100) { // BASE_CANVAS_WIDTHを使用
              if (item.type === 'tree') {
                 ctx.fillStyle = '#8B4513'; ctx.fillRect(screenX, item.y, 10, item.height);
                 ctx.fillStyle = 'green'; ctx.beginPath(); ctx.arc(screenX + 5, item.y, 20, 0, Math.PI * 2); ctx.fill();
@@ -423,7 +461,7 @@ function draw() {
         if ((obs.type === 'food' && obs.taken) || (obs.type === 'rock' && obs.taken) || (obs.type === 'meteor' && (obs.state === 'hit' || obs.state === 'gone'))) return; 
 
         const screenX = obs.x - cameraX;
-        if (screenX > -obs.width && screenX < canvas.width) {
+        if (screenX > -obs.width && screenX < BASE_CANVAS_WIDTH) { // BASE_CANVAS_WIDTHを使用
             switch (obs.type) {
                 case 'meteor':
                     if (obs.state === 'falling') {
@@ -448,7 +486,7 @@ function draw() {
                     }
                     break;
                 case 'hole':
-                    ctx.fillStyle = 'black'; ctx.fillRect(screenX, canvas.height - GROUND_HEIGHT, obs.width, GROUND_HEIGHT);
+                    ctx.fillStyle = 'black'; ctx.fillRect(screenX, BASE_CANVAS_HEIGHT - GROUND_HEIGHT, obs.width, GROUND_HEIGHT); // BASE_CANVAS_HEIGHTを使用
                     break;
                 case 'rock':
                     ctx.fillStyle = '#A9A9A9'; ctx.beginPath(); ctx.arc(screenX + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2); ctx.fill();
@@ -599,11 +637,11 @@ function draw() {
     // メッセージの表示
     if (gameStatus !== 'playing') {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHT); // BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHTを使用
         ctx.fillStyle = 'white';
         ctx.font = '40px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(stageMessage, canvas.width / 2, canvas.height / 2);
+        ctx.fillText(stageMessage, BASE_CANVAS_WIDTH / 2, BASE_CANVAS_HEIGHT / 2); // BASE_CANVAS_WIDTH, BASE_CANVAS_HEIGHTを使用
     }
 }
 
@@ -616,4 +654,5 @@ function gameLoop() {
 
 // ゲーム開始
 setupStage(currentStage);
+resizeGame(); // 初期リサイズ
 gameLoop();

@@ -2,31 +2,42 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ゴールにたどりつかないと一生終わらないゲー(byかんな)</title>
     <style>
-        body {
-            font-family: sans-serif;
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* スクロールバーを非表示にする */
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center; /* 中央揃え */
             background-color: #f0f0f0;
-            margin: 0;
         }
         h1 {
             color: #333;
             text-align: center;
+            margin-top: 5px; /* タイトルとCanvasの間のスペースを調整 */
+            margin-bottom: 5px;
         }
         canvas {
             background-color: #87CEEB; /* 空の色 */
             border: 1px solid black;
+            display: block; /* 余分なマージンを削除 */
+            max-width: 100%;
+            max-height: calc(100% - 100px); /* タイトルとボタンのスペースを確保 */
         }
         .controls {
             margin-top: 10px;
+            display: flex;
+            gap: 10px;
         }
         button {
             font-size: 18px;
             padding: 10px 20px;
-            margin: 0 10px;
             cursor: pointer;
         }
     </style>
@@ -34,7 +45,7 @@
 <body>
 
     <h1>ゴールにたどりつかないと一生終わらないゲー(byかんな)</h1>
-    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <canvas id="gameCanvas"></canvas>
     <div class="controls">
         <button id="leftBtn">←</button>
         <button id="jumpBtn">ジャンプ</button>
